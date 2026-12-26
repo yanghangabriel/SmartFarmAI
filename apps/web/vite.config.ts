@@ -16,8 +16,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), [
     'VITE_API_BASE_URL',
     'VITE_SUPABASE_',
+    'VITE_PORTFOLIO_DEMO',
   ]);
-  const result = apiBaseUrlSchema.safeParse(env.VITE_API_BASE_URL);
+  const demo = env.VITE_PORTFOLIO_DEMO === 'true';
+  const result = apiBaseUrlSchema.safeParse(
+    demo ? undefined : env.VITE_API_BASE_URL,
+  );
 
   if (!result.success) {
     throw new Error(
@@ -39,7 +43,7 @@ export default defineConfig(({ mode }) => {
         message: 'Set both Supabase variables together',
       },
     )
-    .safeParse(env);
+    .safeParse(demo ? {} : env);
 
   if (!authResult.success) {
     const details = authResult.error.issues.map(
@@ -52,6 +56,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     envPrefix: [],
     define: {
+      'import.meta.env.VITE_PORTFOLIO_DEMO': JSON.stringify(demo),
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify(result.data),
       'import.meta.env.VITE_SUPABASE_URL':
         JSON.stringify(authResult.data.VITE_SUPABASE_URL) ?? 'undefined',

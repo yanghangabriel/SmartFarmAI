@@ -4,6 +4,7 @@ SmartFarm AI is a greenhouse monitoring platform. It shows live and historical M
 
 ## Deployment and demo
 
+- [Open the interactive GitHub Pages showcase](https://yanghangabriel.github.io/SmartFarmAI/)
 - [Deploy to GitHub Pages and hosted Supabase](docs/deployment.md)
 - [Run the repeatable portfolio demo and smoke test](docs/portfolio-demo.md)
 

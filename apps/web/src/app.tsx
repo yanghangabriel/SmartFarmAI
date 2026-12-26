@@ -1,8 +1,11 @@
 import { GreenhouseAccess } from './features/auth/greenhouse-access';
 import { supabase } from './features/auth/supabase';
 import { ApiStatus } from './features/dashboard/api-status';
+import { PortfolioDemo } from './features/portfolio/portfolio-demo';
 
 export function App() {
+  if (import.meta.env.VITE_PORTFOLIO_DEMO) return <PortfolioDemo />;
+
   return (
     <div className="min-h-dvh bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">

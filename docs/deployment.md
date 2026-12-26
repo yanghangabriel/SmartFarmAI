@@ -1,5 +1,11 @@
 # Deploy SmartFarm AI
 
+## Free portfolio showcase
+
+Run **Deploy dashboard to GitHub Pages** in Actions with the default **portfolio** mode. The build serves sample telemetry, an interactive alert scenario, charts, and an example AI report directly from GitHub Pages. It needs no Docker containers, Supabase credentials, or OpenAI key. The application code and hosted Supabase setup remain available for a future live deployment.
+
+For local preview without Docker, set `VITE_PORTFOLIO_DEMO=true` in your shell and run `npm run dev:web`. The remainder of this guide covers the **live** mode.
+
 Use **GitHub Pages** for the compiled React dashboard and **hosted Supabase** for Auth, PostgreSQL, and Realtime. Run the Express API, persistent MQTT subscriber, and Mosquitto on an always-on Docker host. GitHub Pages serves static assets. Supabase Edge Functions have bounded execution time, so the MQTT subscriber remains a separate process. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), [Supabase Edge Function limits](https://supabase.com/docs/guides/functions/limits).
 
 ## 1. Set up hosted Supabase
@@ -55,6 +61,6 @@ Check `docker compose --env-file infra/deploy/.env -f infra/deploy/compose.yml l
    | `VITE_SUPABASE_URL`             | Hosted Supabase HTTPS origin                              |
    | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key beginning with `sb_publishable_` |
 
-3. Run **Deploy dashboard to GitHub Pages** from the Actions tab on the default branch. The workflow uses the configured Pages path for Vite assets and uploads only `apps/web/dist`. Open the Pages URL from the deployment job. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+3. Run **Deploy dashboard to GitHub Pages** from the Actions tab on the default branch and choose **live**. The workflow uses the configured Pages path for Vite assets and uploads only `apps/web/dist`. Open the Pages URL from the deployment job. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 Keep database logins, Supabase secret keys, OpenAI keys, and broker passwords on their respective hosts. The Pages bundle contains only public configuration. Continue with the [portfolio demo](portfolio-demo.md).
