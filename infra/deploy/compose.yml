@@ -1,0 +1,68 @@
+name: smartfarm-deploy
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile
+      target: api
+    env_file: .env.api
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>{process.exitCode=1})",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  edge:
+    image: caddy:2.10-alpine
+    environment:
+      API_SITE: ${API_SITE:?Set API_SITE in the deployment environment}
+    ports:
+      - '${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80'
+      - '${HTTP_BIND:-127.0.0.1}:${HTTPS_PORT:-8443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - edge-data:/data
+      - edge-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/deploy/Dockerfile
+      target: worker
+    env_file: .env.worker
+    volumes:
+      - ./secrets/mqtt/ca.pem:/run/mqtt-ca.pem:ro
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    env_file: .env.broker
+    ports:
+      - '${MQTT_BIND:-127.0.0.1}:8883:8883'
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ../mosquitto/acl:/mosquitto/config/acl:ro
+      - ../mosquitto/entrypoint.sh:/smartfarm-passwords.sh:ro
+      - ./mqtt-entrypoint.sh:/smartfarm-tls.sh:ro
+      - ./secrets/mqtt:/run/mqtt-tls:ro
+      - mqtt-data:/mosquitto/data
+    entrypoint: ['/bin/sh', '/smartfarm-tls.sh']
+    networks:
+      default:
+        aliases:
+          - '${MQTT_TLS_HOSTNAME:-mosquitto}'
+    restart: unless-stopped
+volumes:
+  edge-data:
+  edge-config:
+  mqtt-data:

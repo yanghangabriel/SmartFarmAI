@@ -1,0 +1,47 @@
+{
+  "name": "smartfarm-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tools/simulator"
+  ],
+  "scripts": {
+    "dev": "npm run build:contracts && concurrently --kill-others-on-fail --names api,web \"npm run dev -w @smartfarm/api\" \"npm run dev -w @smartfarm/web\"",
+    "dev:web": "npm run build:contracts && npm run dev -w @smartfarm/web",
+    "dev:api": "npm run build:contracts && npm run dev -w @smartfarm/api",
+    "dev:ingestion": "npm run build:contracts && npm run dev -w @smartfarm/ingestion",
+    "simulate": "npm run build:contracts && npm run dev -w @smartfarm/simulator --",
+    "build:contracts": "npm run build -w @smartfarm/contracts",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run build:contracts && npm run typecheck --workspaces",
+    "test:stage2": "npm run build:contracts && npm run test:stage2 -w @smartfarm/api",
+    "test:stage3": "npm run build:contracts && npm run test:stage3 -w @smartfarm/ingestion",
+    "test:stage4": "npm run build:contracts && npm run test:stage4 -w @smartfarm/api",
+    "test:stage5": "npm run build:contracts && npm run test:stage5 -w @smartfarm/api",
+    "test:stage6": "npm run build:contracts && npm run test:stage6 -w @smartfarm/api",
+    "test:deployment": "npm run build:contracts && npm run build -w @smartfarm/simulator && node tools/deploy-smoke.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "start:api": "npm run start -w @smartfarm/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^10.0.0",
+    "eslint-config-prettier": "^10.1.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.6.0",
+    "supabase": "^3.8.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0"
+  }
+}

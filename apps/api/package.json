@@ -1,0 +1,32 @@
+{
+  "name": "@smartfarm/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test:stage2": "tsx --env-file-if-exists=.env --test test/greenhouse-access.test.ts",
+    "test:stage4": "tsx --env-file-if-exists=.env --test test/stage4.test.ts",
+    "test:stage5": "tsx --env-file-if-exists=.env --test test/stage5.test.ts",
+    "test:stage6": "tsx --env-file-if-exists=.env --test test/stage6.test.ts",
+    "start": "node --env-file-if-exists=.env dist/server.js"
+  },
+  "dependencies": {
+    "@smartfarm/contracts": "0.1.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "openai": "^7.82.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.0",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.20.0"
+  }
+}

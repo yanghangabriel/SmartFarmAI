@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+.git
+.github
+infra/deploy/secrets
+supabase/.temp
+supabase/.branches

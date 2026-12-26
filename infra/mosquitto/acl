@@ -1,0 +1,11 @@
+user smartfarm-worker
+topic read smartfarm/v1/devices/+/telemetry
+topic read smartfarm/v1/devices/+/status
+
+user north-01
+topic write smartfarm/v1/devices/north-01/telemetry
+topic write smartfarm/v1/devices/north-01/status
+
+user south-01
+topic write smartfarm/v1/devices/south-01/telemetry
+topic write smartfarm/v1/devices/south-01/status

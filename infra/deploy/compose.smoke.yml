@@ -1,0 +1,5 @@
+services:
+  api:
+    volumes:
+      - ./smoke-api.mjs:/app/smoke-api.mjs:ro
+    command: ['node', 'smoke-api.mjs']

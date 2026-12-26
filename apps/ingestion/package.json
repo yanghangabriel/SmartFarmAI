@@ -1,0 +1,24 @@
+{
+  "name": "@smartfarm/ingestion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test:stage3": "tsx --env-file-if-exists=.env --test test/telemetry.test.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "node --env-file-if-exists=.env dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.20.0"
+  },
+  "dependencies": {
+    "@smartfarm/contracts": "0.1.0",
+    "mqtt": "^5.18.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}

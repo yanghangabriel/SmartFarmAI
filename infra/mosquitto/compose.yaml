@@ -1,0 +1,18 @@
+name: smartfarm-mqtt
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    ports:
+      - '127.0.0.1:1883:1883'
+    environment:
+      MQTT_WORKER_PASSWORD: ${MQTT_WORKER_PASSWORD:?Set MQTT_WORKER_PASSWORD in the Compose environment}
+      MQTT_NORTH_PASSWORD: ${MQTT_NORTH_PASSWORD:?Set MQTT_NORTH_PASSWORD in the Compose environment}
+      MQTT_SOUTH_PASSWORD: ${MQTT_SOUTH_PASSWORD:?Set MQTT_SOUTH_PASSWORD in the Compose environment}
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./acl:/mosquitto/config/acl:ro
+      - ./entrypoint.sh:/smartfarm-entrypoint.sh:ro
+      - mosquitto-data:/mosquitto/data
+    entrypoint: ['/bin/sh', '/smartfarm-entrypoint.sh']
+volumes:
+  mosquitto-data:
