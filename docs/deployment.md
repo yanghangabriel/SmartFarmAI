@@ -2,7 +2,19 @@
 
 ## Free portfolio showcase
 
-Run **Deploy dashboard to GitHub Pages** in Actions with the default **portfolio** mode. The build serves sample telemetry, an interactive alert scenario, charts, and an example AI report directly from GitHub Pages. It needs no Docker containers, Supabase credentials, or OpenAI key. The application code and hosted Supabase setup remain available for a future live deployment.
+Preview the static site locally in PowerShell from the repository root.
+
+```powershell
+npm run build:contracts
+$env:VITE_PORTFOLIO_DEMO = 'true'
+npm run build -w @smartfarm/web -- --base=/SmartFarmAI/
+Remove-Item Env:VITE_PORTFOLIO_DEMO
+npm run preview -w @smartfarm/web -- --base=/SmartFarmAI/
+```
+
+Open http://localhost:5173/SmartFarmAI/ or run `npm run test:portfolio` in a second terminal. The smoke test uses Edge by default. Set `BROWSER_CHANNEL=chrome` to use Chrome.
+
+Run **Deploy dashboard to GitHub Pages** in Actions with the default **portfolio** mode. The build serves sample telemetry, an interactive alert scenario, charts, and deterministic example answers based on the selected scenario directly from GitHub Pages. It needs no Docker containers, Supabase credentials, or OpenAI key. The application code and hosted Supabase setup remain available for a future live deployment.
 
 For local preview without Docker, set `VITE_PORTFOLIO_DEMO=true` in your shell and run `npm run dev:web`. The remainder of this guide covers the **live** mode.
 

@@ -1,305 +1,217 @@
-import { lazy, Suspense, useState } from 'react';
-import type { AnalyticsBucket } from '@smartfarm/contracts';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Menu,
+  X,
+  Radio,
+  Database,
+  Sparkles,
+  CirclePlay,
+  ChevronRight,
+} from 'lucide-react';
+import { metrics, useScenario, type Scenario } from './simulation';
+import { Monitoring, Assistant } from './monitoring';
+import { Architecture } from './architecture';
+import greenhouse from './greenhouse.webp';
+import mobile from './mobile.webp';
+import '@fontsource-variable/manrope';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import './showcase.css';
 
-const AnalyticsCharts = lazy(() => import('../analytics/analytics-charts'));
-const source = 'https://github.com/yanghangabriel/SmartFarmAI';
-const views = [
+const repository = 'https://github.com/yanghangabriel/SmartFarmAI';
+const links = [
   ['overview', 'Overview'],
-  ['trends', 'Trends'],
-  ['alerts', 'Alerts'],
-  ['assistant', 'AI example'],
+  ['demo', 'Interactive Demo'],
+  ['assistant', 'AI Assistant'],
+  ['technology', 'How It Works'],
 ] as const;
 
-const history: AnalyticsBucket[] = [24, 25, 26, 28, 34, 27].map(
-  (temperature, index) => ({
-    bucketStart: new Date(Date.UTC(2025, 0, 15, 8 + index)).toISOString(),
-    readingCount: 12,
-    avgTemperatureC: temperature,
-    avgHumidityPct: [68, 66, 64, 62, 57, 63][index] ?? 63,
-    avgSoilMoisturePct: [44, 43, 42, 41, 39, 40][index] ?? 40,
-    avgLightLux: [3800, 7200, 11400, 13900, 15500, 12840][index] ?? 12840,
-  }),
-);
-
-const primary =
-  'rounded-md bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900';
-const secondary =
-  'rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900';
-const card = 'rounded-xl border border-stone-200 bg-white p-5';
-
-export function PortfolioDemo() {
-  const [view, setView] = useState<(typeof views)[number][0]>('overview');
-  const [scenario, setScenario] = useState<
-    'baseline' | 'breach' | 'acknowledged' | 'recovered'
-  >('baseline');
-  const [showReport, setShowReport] = useState(false);
-  const warm = scenario === 'breach' || scenario === 'acknowledged';
-  const temperature = warm ? 34 : scenario === 'recovered' ? 27 : 24.6;
-  const state = {
-    baseline: 'Within range',
-    breach: 'Needs acknowledgment',
-    acknowledged: 'Acknowledged',
-    recovered: 'Resolved',
-  }[scenario];
-
-  function nextReading() {
-    if (scenario === 'baseline') setScenario('breach');
-    else if (scenario === 'recovered') setScenario('baseline');
-    else setScenario('recovered');
-  }
-
+function Logo() {
   return (
-    <div className="min-h-dvh bg-stone-50 text-stone-900">
-      <header className="bg-emerald-950 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-10">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-lg bg-lime-200 text-base font-bold text-emerald-950"
+    <a className="brand" href="#overview">
+      <svg
+        aria-hidden="true"
+        width="38"
+        height="38"
+        viewBox="0 0 40 40"
+        fill="none"
+      >
+        <path fill="#147348" d="M5 34C-1 11 14 5 36 3c0 23-8 36-27 32L25 17Z" />
+        <path stroke="white" strokeWidth="2" d="m6 35 17-18m-9 10v-9m4 5h8" />
+        {[
+          [14, 17],
+          [24, 16],
+          [27, 23],
+        ].map(([cx, cy]) => (
+          <circle key={cx} cx={cx} cy={cy} r="2" fill="white" />
+        ))}
+      </svg>
+      SmartFarm<span>AI</span>
+    </a>
+  );
+}
+function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('overview');
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    function update() {
+      const bottom =
+        window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      setActive(
+        bottom
+          ? 'technology'
+          : (links
+              .filter(
+                ([id]) =>
+                  (document.getElementById(id)?.getBoundingClientRect().top ??
+                    Infinity) <= 140,
+              )
+              .at(-1)?.[0] ?? 'overview'),
+      );
+    }
+    update();
+    window.addEventListener('scroll', update);
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return (
+    <header
+      className="mast"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onClick={(e) => {
+        if ((e.target as Element).closest('a')) setOpen(false);
+      }}
+    >
+      <div className="wrap row">
+        <Logo />
+        <button
+          className="toggle"
+          ref={toggle}
+          aria-label={open ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={open}
+          aria-controls="nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav id="nav" className={open ? 'open' : ''}>
+          {links.map(([id, label]) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-current={active === id ? 'location' : undefined}
             >
-              SF
-            </span>
-            <span className="text-lg font-semibold tracking-tight">
-              SmartFarm AI
-            </span>
-          </div>
+              {label}
+            </a>
+          ))}
+          <a className="mobile-source" href={repository}>
+            GitHub <ArrowUpRight />
+          </a>
+        </nav>
+        <div className="actions">
           <a
-            className="rounded-md border border-emerald-700 px-3 py-2 text-sm font-medium hover:bg-emerald-900"
-            href={source}
+            className="github"
+            href={repository}
+            aria-label="GitHub repository"
           >
-            View source
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18 1 1 1.24 2 1.24 3.22 0 4.62-2.81 5.62-5.48 5.92.43.38.81 1.11.81 2.23v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 0" />
+            </svg>
+          </a>
+          <a href="#demo" className="btn">
+            Launch Demo <ArrowUpRight />
           </a>
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-10 sm:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-emerald-800">
-              Interactive portfolio demo
-            </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-emerald-950 sm:text-5xl">
-              Greenhouse monitoring
-            </h1>
-            <p className="mt-3 max-w-lg text-sm text-stone-600">
-              Explore sample sensor readings, simulate an alert, and review an
-              example AI analysis.
-            </p>
+      </div>
+    </header>
+  );
+}
+function Hero({ data }: { data: Scenario }) {
+  return (
+    <section id="overview" className="hero">
+      <picture>
+        <source media="(max-width:600px)" srcSet={mobile} />
+        <img src={greenhouse} alt="" fetchPriority="high" />
+      </picture>
+      <div className="wrap">
+        <div className="intro">
+          <p className="eyebrow">
+            <Radio /> Intelligent greenhouse monitoring
+          </p>
+          <h1>
+            Your greenhouse,
+            <br />
+            <em>understood by AI.</em>
+          </h1>
+          <p className="lead">
+            Turn sensor data into actionable insights. Monitor conditions,
+            detect problems early, and get AI-assisted recommendations for your
+            greenhouse.
+          </p>
+          <div className="actions">
+            <a className="btn lime" href="#demo">
+              Explore Interactive Demo <ArrowRight />
+            </a>
+            <a className="btn outline" href="#technology">
+              <CirclePlay /> See How It Works
+            </a>
           </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-900">
-            Simulated data
-          </span>
+          <small>
+            <Database size={15} /> Public demo uses simulated sensor data
+          </small>
         </div>
-        <nav
-          aria-label="Showcase views"
-          className="mt-8 mb-6 flex flex-wrap gap-1 border-b border-stone-200"
-        >
-          {views.map(([id, name]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={view === id}
-              onClick={() => setView(id)}
-              className="rounded-t-md border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-stone-600 hover:bg-stone-100 aria-pressed:border-emerald-800 aria-pressed:text-emerald-950 sm:px-5"
-            >
-              {name}
-            </button>
+        <div className="scene">
+          {metrics.slice(0, 2).map(({ icon: Icon, label, id, unit }) => (
+            <div key={id} className={'tag ' + id}>
+              <Icon />
+              <div>
+                {label}
+                <strong>
+                  {data.current[id]}
+                  {unit}
+                </strong>
+              </div>
+              <i />
+            </div>
           ))}
-        </nav>
-        {view === 'overview' && (
-          <>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl font-semibold">North Greenhouse</h2>
-              <p className="text-xs font-medium text-stone-600">
-                Example greenhouse · 1 sensor
-              </p>
+          <a className="insight" href="#assistant">
+            <Sparkles />
+            <div>
+              <b>AI Insight</b>
+              <p>{data.summary}</p>
             </div>
-            <dl
-              aria-label="Sample readings"
-              className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4"
-            >
-              {[
-                ['Temperature', `${temperature} °C`, warm],
-                ['Humidity', warm ? '57%' : '68%', false],
-                ['Soil moisture', '41%', false],
-                ['Light intensity', '12,840 lx', false],
-              ].map(([label, value, attention]) => (
-                <div
-                  key={String(label)}
-                  className={`${card} ${attention ? 'border-amber-300 bg-amber-50' : ''}`}
-                >
-                  <dt className="text-sm font-medium text-stone-600">
-                    {label}
-                  </dt>
-                  <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-emerald-950 sm:text-3xl">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-              <section className={card}>
-                <h3 className="font-semibold">Temperature scenario</h3>
-                <p className="mt-2 text-sm text-stone-600">
-                  The demo upper limit is 30 °C. Run an example heat event and
-                  follow the alert through recovery.
-                </p>
-                <p role="status" className="mt-4 font-medium text-emerald-950">
-                  {state}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={nextReading}
-                    className={primary}
-                  >
-                    {scenario === 'baseline'
-                      ? 'Simulate heat event'
-                      : scenario === 'recovered'
-                        ? 'Reset scenario'
-                        : 'Simulate recovery'}
-                  </button>
-                  {scenario !== 'baseline' && (
-                    <button
-                      type="button"
-                      onClick={() => setView('alerts')}
-                      className={secondary}
-                    >
-                      View alert
-                    </button>
-                  )}
-                </div>
-              </section>
-              <section className={card}>
-                <h3 className="font-semibold">Greenhouse sensor</h3>
-                <dl className="mt-4 grid gap-3 text-sm">
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-stone-600">Device identity</dt>
-                    <dd className="font-mono">north-demo-01</dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-stone-600">Device status</dt>
-                    <dd className="font-medium text-emerald-800">
-                      Online (simulated)
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <dt className="text-stone-600">Telemetry protocol</dt>
-                    <dd className="font-medium">MQTT</dd>
-                  </div>
-                </dl>
-              </section>
-            </div>
-          </>
-        )}
-        {view === 'trends' && (
-          <section aria-label="Sample trends">
-            <h2 className="mb-1 text-xl font-semibold">Sensor trends</h2>
-            <p className="mb-4 text-sm text-stone-600">
-              72 sample readings across six hourly buckets.
-            </p>
-            <Suspense fallback={<p role="status">Loading charts…</p>}>
-              <AnalyticsCharts buckets={history} unit="hour" />
-            </Suspense>
-          </section>
-        )}
-        {view === 'alerts' && (
-          <section className={card} aria-label="Simulated alerts">
-            <h2 className="text-xl font-semibold">Alerts</h2>
-            {scenario === 'baseline' ? (
-              <>
-                <p className="mt-2 mb-4 text-sm text-stone-600">
-                  No alerts in this scenario yet.
-                </p>
-                <button type="button" onClick={nextReading} className={primary}>
-                  Simulate heat event
-                </button>
-              </>
-            ) : (
-              <article className="mt-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
-                <h3 className="font-semibold">Temperature above limit</h3>
-                <p className="mt-2 text-sm text-stone-600">
-                  The simulated sensor reached 34 °C, above the 30 °C limit.
-                </p>
-                <p
-                  role="status"
-                  className="mt-2 text-sm font-semibold text-emerald-950"
-                >
-                  {state}
-                </p>
-                {scenario === 'recovered' && (
-                  <p className="mt-2 text-sm text-stone-600">
-                    Resolved when the sample temperature reached 27 °C.
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {scenario === 'breach' && (
-                    <button
-                      type="button"
-                      className={primary}
-                      onClick={() => setScenario('acknowledged')}
-                    >
-                      Acknowledge alert
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={secondary}
-                    onClick={nextReading}
-                  >
-                    {scenario === 'recovered'
-                      ? 'Reset scenario'
-                      : 'Simulate recovery'}
-                  </button>
-                </div>
-              </article>
-            )}
-          </section>
-        )}
-        {view === 'assistant' && (
-          <section className={card} aria-label="Example AI analysis">
-            <h2 className="text-xl font-semibold">AI Farming Assistant</h2>
-            <p className="mt-2 text-sm text-stone-600">
-              This showcase loads a saved example report. It makes no AI API
-              calls.
-            </p>
-            {!showReport ? (
-              <button
-                type="button"
-                className={`mt-4 ${primary}`}
-                onClick={() => setShowReport(true)}
-              >
-                View example report
-              </button>
-            ) : (
-              <article className="mt-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
-                <h3 className="font-semibold">
-                  Check ventilation during the warmest hour
-                </h3>
-                <p className="mt-2 text-sm text-stone-700">
-                  Inspect vent operation and compare the sensor with a nearby
-                  thermometer before adjusting the greenhouse settings.
-                </p>
-                <h4 className="mt-4 text-sm font-semibold">
-                  Supporting evidence
-                </h4>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-stone-700">
-                  <li>
-                    At 12:00 UTC, the sample hourly average was 34 °C across 12
-                    readings.
-                  </li>
-                  <li>The example greenhouse upper threshold is 30 °C.</li>
-                </ul>
-                <p className="mt-4 text-sm text-stone-600">
-                  Hourly averages do not establish why the temperature rose.
-                </p>
-              </article>
-            )}
-          </section>
-        )}
-        <footer className="mt-9 border-t border-stone-200 pt-4 text-xs text-stone-600">
-          The full-stack source uses React, Express, Supabase, MQTT, and OpenAI.
-        </footer>
+            <ChevronRight />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+export function PortfolioDemo() {
+  const data = useScenario();
+  return (
+    <div className="farm">
+      <Navbar />
+      <main>
+        <Hero data={data} />
+        <Monitoring data={data} />
+        <Assistant data={data} />
+        <Architecture repository={repository} />
       </main>
+      <footer className="wrap row">
+        <Logo />
+        <a href="#overview">Back to top ↑</a>
+      </footer>
     </div>
   );
 }

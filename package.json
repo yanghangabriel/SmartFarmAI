@@ -26,6 +26,7 @@
     "test:stage4": "npm run build:contracts && npm run test:stage4 -w @smartfarm/api",
     "test:stage5": "npm run build:contracts && npm run test:stage5 -w @smartfarm/api",
     "test:stage6": "npm run build:contracts && npm run test:stage6 -w @smartfarm/api",
+    "test:portfolio": "node tools/portfolio-smoke.mjs",
     "test:deployment": "npm run build:contracts && npm run build -w @smartfarm/simulator && node tools/deploy-smoke.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
